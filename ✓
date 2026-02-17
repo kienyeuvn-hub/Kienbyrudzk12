@@ -1,0 +1,160 @@
+-- XÓA BẢN CŨ NẾU ĐANG CHẠY
+if game.CoreGui:FindFirstChild("KienVipFinal") then
+    game.CoreGui.KienVipFinal:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local CloseBtn = Instance.new("TextButton")
+local MiniBtn = Instance.new("TextButton")
+local GodBtn = Instance.new("TextButton")
+local FlyBtn = Instance.new("TextButton")
+local SpeedInput = Instance.new("TextBox")
+
+ScreenGui.Name = "KienVipFinal"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- THIẾT KẾ KHUNG MENU
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.BorderSizePixel = 2
+MainFrame.Position = UDim2.new(0.5, -90, 0.4, 0)
+MainFrame.Size = UDim2.new(0, 180, 0, 190)
+MainFrame.Active = true
+MainFrame.Draggable = true -- Di chuyển bằng cách cầm vào menu
+
+-- TIÊU ĐỀ ®
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, -60, 0, 30)
+Title.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+Title.Text = "Kiên✓• VIP ®"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 14
+
+-- NÚT THU NHỎ (-)
+MiniBtn.Parent = MainFrame
+MiniBtn.Position = UDim2.new(1, -60, 0, 0)
+MiniBtn.Size = UDim2.new(0, 30, 0, 30)
+MiniBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+MiniBtn.Text = "-"
+MiniBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MiniBtn.TextSize = 25
+
+-- NÚT ĐÓNG (X)
+CloseBtn.Parent = MainFrame
+CloseBtn.Position = UDim2.new(1, -30, 0, 0)
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 18
+
+-- CHỨC NĂNG BẤT TỬ (ANTI-LAVA)
+local godOn = false
+GodBtn.Parent = MainFrame
+GodBtn.Position = UDim2.new(0.05, 0, 0.22, 0)
+GodBtn.Size = UDim2.new(0.9, 0, 0, 35)
+GodBtn.Text = "BẤT TỬ: OFF"
+GodBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+GodBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+GodBtn.MouseButton1Click:Connect(function()
+    godOn = not godOn
+    GodBtn.Text = godOn and "BẤT TỬ: ON" or "BẤT TỬ: OFF"
+    GodBtn.BackgroundColor3 = godOn and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(45, 45, 45)
+    
+    task.spawn(function()
+        while godOn do
+            pcall(function()
+                local char = game.Players.LocalPlayer.Character
+                if char then
+                    local hum = char:FindFirstChildOfClass("Humanoid")
+                    hum.Health = 100
+                    hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+                    -- Diệt sạch các script gây chết khi chạm (Lava)
+                    for _, v in pairs(char:GetDescendants()) do
+                        if v:IsA("TouchTransmitter") then v:Destroy() end
+                    end
+                end
+            end)
+            task.wait(0.01)
+        end
+    end)
+end)
+
+-- CHỨC NĂNG BAY
+local flyOn = false
+local speed = 50
+FlyBtn.Parent = MainFrame
+FlyBtn.Position = UDim2.new(0.05, 0, 0.45, 0)
+FlyBtn.Size = UDim2.new(0.9, 0, 0, 35)
+FlyBtn.Text = "BAY: OFF"
+FlyBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+FlyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+FlyBtn.MouseButton1Click:Connect(function()
+    flyOn = not flyOn
+    FlyBtn.Text = flyOn and "BAY: ON" or "BAY: OFF"
+    FlyBtn.BackgroundColor3 = flyOn and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(45, 45, 45)
+    
+    local char = game.Players.LocalPlayer.Character
+    local root = char:WaitForChild("HumanoidRootPart")
+    if flyOn then
+        local bv = Instance.new("BodyVelocity", root)
+        bv.Name = "KienFly"
+        bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        task.spawn(function()
+            while flyOn do
+                bv.Velocity = workspace.CurrentCamera.CFrame.LookVector * speed
+                task.wait(0.01)
+            end
+            bv:Destroy()
+        end)
+    end
+end)
+
+-- THANH TỐC ĐỘ
+SpeedInput.Parent = MainFrame
+SpeedInput.Position = UDim2.new(0.05, 0, 0.72, 0)
+SpeedInput.Size = UDim2.new(0.9, 0, 0, 30)
+SpeedInput.Text = "50"
+SpeedInput.PlaceholderText = "Tốc độ..."
+SpeedInput.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+SpeedInput.TextColor3 = Color3.fromRGB(0, 255, 0)
+
+SpeedInput.FocusLost:Connect(function()
+    speed = tonumber(SpeedInput.Text) or 50
+end)
+
+-- HỆ THỐNG THU NHỎ / ĐÓNG
+local isMini = false
+MiniBtn.MouseButton1Click:Connect(function()
+    isMini = not isMini
+    if isMini then
+        MainFrame:TweenSize(UDim2.new(0, 180, 0, 30), "Out", "Quart", 0.3, true)
+        GodBtn.Visible = false
+        FlyBtn.Visible = false
+        SpeedInput.Visible = false
+        MiniBtn.Text = "+"
+    else
+        MainFrame:TweenSize(UDim2.new(0, 180, 0, 190), "Out", "Quart", 0.3, true)
+        GodBtn.Visible = true
+        FlyBtn.Visible = true
+        SpeedInput.Visible = true
+        MiniBtn.Text = "-"
+    end
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- VIỀN RAINBOW
+task.spawn(function()
+    while task.wait(0.05) do
+        MainFrame.BorderColor3 = Color3.fromHSV(tick()%5/5, 1, 1)
+    end
+end)
